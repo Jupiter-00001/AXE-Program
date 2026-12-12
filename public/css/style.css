@@ -1008,6 +1008,13 @@ main {
 /* ---------------------------------------------------------------------- */
 .habits {
   --cell-width: 290px;
+}
+@media (min-width: 1100px) {
+  .habits {
+    --cell-width: min(290px, calc((100% - 3 * var(--space-3)) / 4));
+  }
+}
+.habits {
   flex: 1;
   height: auto;
   min-height: 320px;
@@ -1156,6 +1163,7 @@ main {
   min-height: 0;
   background: none;
   border-radius: var(--radius-lg);
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1178,7 +1186,7 @@ main {
   font-size: var(--text-lg);
 }
 .habits__static__score {
-  font-size: 180px;
+  font-size: min(180px, 60cqw);
   line-height: 1;
   font-style: italic;
 }

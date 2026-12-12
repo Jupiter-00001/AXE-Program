@@ -44,6 +44,13 @@
     // à 1440px, la zone fait ~1211px, et 4 × 290 + 3 × 12 = 1196px tient sur une ligne
     --cell-width: 290px;
 
+    // à partir de 1100px de large : au moins 4 colonnes. Si 4 cartes de 290px ne tiennent pas,
+    // elles rétrécissent ensemble (le % est celui de la largeur de .habits, là où la variable est utilisée).
+    // Plus large, la carte reste à 290px et auto-fill ajoute des colonnes comme avant
+    @media (min-width: 1100px) {
+        --cell-width: min(290px, calc((100% - 3 * var(--space-3)) / 4));
+    }
+
     flex: 1;
     height: auto;
     min-height: 320px;
@@ -235,6 +242,9 @@
         background: none;
         border-radius: var(--radius-lg);
 
+        // les cartes peuvent rétrécir (4 colonnes minimum dès 1100px) : le score suit leur largeur (cqw)
+        container-type: inline-size;
+
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -264,7 +274,8 @@
 
         }
         &__score {
-            font-size: 180px;
+            // 180px sur une carte de 290px ; plus petit si la carte rétrécit (60cqw = 60 % de sa largeur)
+            font-size: min(180px, 60cqw);
             // la hauteur de ligne par défaut (~1.2 × la taille) ajoute du vide au-dessus et en dessous
             // du chiffre : avec 1, la ligne fait juste 140px
             line-height: 1;
