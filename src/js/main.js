@@ -10,9 +10,9 @@ import { setupBackgroundRays } from "./components/background/backgroundUI.js";
 setupBackgroundRays();
 //end AI made
 
-//from utils/date.js
+//from components/footer/footerUI.js
 
-import { updateFooter } from "./utils/date.js";
+import { updateFooter } from "./components/footer/footerUI.js";
 
 updateFooter();
 

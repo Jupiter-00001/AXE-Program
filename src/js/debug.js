@@ -1,5 +1,6 @@
 //Gestion du debug, dans un tableau AXE il y a les réglages globaux, dont le paramètre de debug
 window.AXE = {
+    FULLNAME : "AXE Program",
     NAME: "AXE",
     PRODUCT : "App",
     ITERATION: "2",

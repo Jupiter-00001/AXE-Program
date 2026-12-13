@@ -2,8 +2,8 @@
 // « AXE » du footer en Tech Text : au survol, la lettre passe en pointillés.
 // Seul cet effet est gardé : pas de cadre, d'étiquettes, de lignes, d'intro, ni de glisser-déposer.
 
-import { createDebug } from "../../debug.js";
-import { safeQuery } from "../../utils/dom.js";
+import { createDebug, getAppName } from "../../debug.js";
+import { safeId, safeQuery } from "../../utils/dom.js";
 import { TechText } from "../../utils/techText.js";
 
 const LOCAL_DEBUG = false;
@@ -47,3 +47,39 @@ export function setupFooterLogo () {
     });
 }
 //end AI made
+
+// nom et version de l'app dans le footer, date du jour et nom complet d'AXE Program
+export function updateFooter() {
+
+    // nom et version de l'app, tirés de window.AXE (debug.js) : « AXE » en gros, « App 2 » plus petit
+    const versionText = safeId("footerVersion");
+    if (versionText) {
+        const name = document.createElement("span");
+        name.classList.add("footer__version__name");
+        name.textContent = window.AXE.NAME;
+
+        const product = document.createElement("span");
+        product.classList.add("footer__version__product");
+        product.textContent = `${window.AXE.PRODUCT} ${window.AXE.ITERATION}`;
+
+        versionText.replaceChildren(name, product);
+        // le lecteur d'écran lit le nom d'un seul tenant
+        versionText.setAttribute("aria-label", getAppName());
+    }
+    const footerText = safeQuery(".footer__text");
+    const yearSpan = safeId("year");
+    if (!yearSpan) return;
+
+    //AI made : « Décembre 2026 » (toLocaleDateString donne le mois en minuscule, on met la majuscule)
+    const monthYear = new Date().toLocaleDateString('fr-FR', {
+        month: 'long',
+        year: 'numeric'
+    });
+    yearSpan.textContent = monthYear.charAt(0).toUpperCase() + monthYear.slice(1);
+    //end AI made
+
+    const fullNameSpan = document.createElement("span");
+    fullNameSpan.id = "fullname";
+    fullNameSpan.textContent = ` - ${window.AXE.FULLNAME}`
+    footerText.appendChild(fullNameSpan)
+}
