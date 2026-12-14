@@ -97,7 +97,7 @@ ul {
 
 /* ---- Sélection ---- */
 ::selection {
-    background: color-mix(in srgb, var(--accent) 35%, transparent);
+    background: color-mix(in srgb, var(--accent-secondary) 35%, transparent);
     color: var(--ink);
 }
 
@@ -121,3 +121,5 @@ ul {
         scroll-behavior: auto !important;
     }
 }
+
+
