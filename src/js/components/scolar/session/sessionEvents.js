@@ -1,0 +1,147 @@
+import { 
+    createDebug 
+} from "../../../debug.js";
+import { 
+    exists 
+} from "../../../utils/dom.js";
+import { 
+    showErrorPopup 
+} from "../../../utils/error.js";
+import { 
+    startTimer 
+} from "../../../utils/timer.js";
+import { 
+    getSelectedFlashcardsId 
+} from "../selection/selectionUI.js";
+import { 
+    addIdsToSession, 
+    clearSession, 
+    session, 
+    setSessionIndex
+} from "./session.js";
+import {
+    sessionLaunchButton,
+    sessionOverlay,
+    sessionCloseButton,
+    sessionCardZone,
+    sessionCarousel,
+    openSessionPopup,
+    closeSessionPopup,
+    isSessionPopupOpen,
+    sessionTimer,
+    renderSmallSessionCard,
+    displaySessionCard,
+    sessionPrevButton,
+    sessionNextButton
+} from "./sessionUI.js";
+
+const LOCAL_DEBUG = true;
+const debug = createDebug(LOCAL_DEBUG);
+let stopTimer = null;
+
+export function setupSessionPopup() {
+
+    if (!exists(sessionLaunchButton) || !exists(sessionOverlay)) return;
+
+    sessionLaunchButton.addEventListener("click", () => {
+        if (getSelectedFlashcardsId().length === 0) {
+            showErrorPopup("Aucune flashcards selectionnée")
+            return
+        }
+        openSessionPopup();
+        startSession();
+    });
+    sessionCloseButton.addEventListener("click", () => {
+        closeSessionPopup();
+        closeSession()
+    });
+
+    // clic sur le fond flouté, en dehors de la popup
+    sessionOverlay.addEventListener("click", (event) => {
+        if (event.target === sessionOverlay) {
+            closeSessionPopup();
+            closeSession()
+        };
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && isSessionPopupOpen()) {
+            closeSessionPopup();
+            closeSession()
+        };
+    });
+
+    // retourne la grande carte au clic.
+    // Listener délégué sur la zone : la carte est recréée à chaque affichage,
+    // un listener posé sur elle disparaîtrait avec elle
+    sessionCardZone.addEventListener("click", (event) => {
+        const card = event.target.closest(".sessionCard");
+        if (!card) return;
+        card.classList.toggle("flashcard--flipped");
+    });
+}
+
+// la molette (verticale) fait défiler le carrousel horizontalement
+export function setupSessionCarouselWheel() {
+    if (!exists(sessionCarousel)) return;
+
+    sessionCarousel.addEventListener("wheel", (event) => {
+        if (event.deltaY === 0) return;
+        // passive: false ci-dessous, sinon preventDefault est ignoré
+        event.preventDefault();
+        sessionCarousel.scrollLeft += event.deltaY;
+    }, { passive: false });
+}
+
+
+export function startSession () {
+    stopTimer = startTimer(sessionTimer);
+
+    const flashcardsIds = getSelectedFlashcardsId();
+    
+    addIdsToSession(flashcardsIds);
+
+    renderSmallSessionCard(session.ids);
+    displaySessionCard(session.ids[0]);
+    
+}
+
+export function closeSession () {
+    if (stopTimer === null) return; // aucune session en cours
+    const duration = stopTimer();   // arrête le timer et renvoie les secondes écoulées
+    stopTimer = null;
+
+    clearSession();
+    debug("session terminée en", duration, "s");
+}
+
+export function goToNextCard () {
+    const newIndex = session.currentIndex + 1
+    setSessionIndex(newIndex);
+    displaySessionCard(session.ids[session.currentIndex]);
+
+}
+
+export function goToPrevCard () {
+    const newIndex = session.currentIndex - 1
+    setSessionIndex(newIndex);
+    displaySessionCard(session.ids[session.currentIndex]);
+    
+}
+
+export function setupSessionNextCardButton () {
+    if (!exists(sessionNextButton)) return
+
+    sessionNextButton.addEventListener("click", () =>{
+        goToNextCard()
+    });
+}
+
+
+export function setupSessionPrevCardButton () {
+    if (!exists(sessionPrevButton)) return
+
+    sessionPrevButton.addEventListener("click", () =>{
+        goToPrevCard()
+    });
+}

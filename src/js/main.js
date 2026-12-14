@@ -189,6 +189,16 @@ setupSelectAll();
 import { setupEditor } from "./components/scolar/flashcards/flashcardsEditor.js";
 setupEditor();
 
+import { 
+    setupSessionPopup, 
+    setupSessionCarouselWheel, 
+    setupSessionNextCardButton, 
+    setupSessionPrevCardButton
+} from "./components/scolar/session/sessionEvents.js";
+setupSessionPopup();
+setupSessionCarouselWheel();
+setupSessionNextCardButton();
+setupSessionPrevCardButton();
 //AI made
 import { logStorageSize } from "./services/storage/storageSize.js";
 logStorageSize();
