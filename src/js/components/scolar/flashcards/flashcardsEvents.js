@@ -1,6 +1,6 @@
 import { createDebug } from "../../../debug.js";
 
-const LOCAL_DEBUG = true;
+const LOCAL_DEBUG = false;
 const debug = createDebug(LOCAL_DEBUG);
 
 debug("Chargement flashcardsEvents.js");

@@ -19,7 +19,7 @@ export let lastSelectedElement;
 export function selectElement (type, element, specialSelect = false) { 
     if (!specialSelect) {
         lastSelectedElement = {type, element};
-        debug(lastSelectedElement)
+        //debug(lastSelectedElement)
     }
 
     switch (type) {
@@ -81,8 +81,6 @@ export function getSelectedElements () {
     return selectedElements;
 }
 
-
-
 export function getSelectedFlashcardsId () {
     const selectedFlashcards = flashcardBox.querySelectorAll(".flashcard--selected")
     const selectedFlashcardsIds = Array.from(selectedFlashcards).map(flashcard => flashcard.dataset.explorerElementId) //Array.from() transo nodeList en array
@@ -92,16 +90,9 @@ export function getSelectedFlashcardsId () {
 
 
 
-export function compareElementPosition (A, B) {
-    debug("A :")
-    debug(A);
-    debug("B :")
-    debug(B);
-    
+export function compareElementPosition (A, B) {   
     const pos = A.compareDocumentPosition(B);
-    
-    
-    debug(pos)
+
     return pos;
 }
 
