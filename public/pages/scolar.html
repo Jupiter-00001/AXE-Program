@@ -110,6 +110,10 @@
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
                         <span>Dossier</span>
                     </button>
+                    <button type="button" class="scolarToolbar__button scolarToolbar__button--session sessionLaunchButton" title="Lancer une session de révision">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                        <span>Lancer une session</span>
+                    </button>
                 </div>
                 <!-- end AI made -->
 
@@ -179,6 +183,87 @@
                             Enregistrer
                         </button>
                     </div>
+                </div>
+            </div>
+
+            <!-- popup de session de révision, cachée par défaut. Contenu codé en dur pour l'instant -->
+            <div class="overlaySession overlaySession--hidden">
+                <div class="sessionPopup" role="dialog" aria-modal="true" aria-label="Session de révision">
+
+                    <header class="sessionPopup__header">
+                        <div class="sessionTimer" aria-label="Temps écoulé">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M10 2h4"/></svg>
+                            <span class="sessionTimer__value">04:32</span>
+                        </div>
+
+                        <div class="sessionPopup__headerRight">
+                            <p class="sessionCounter">
+                                <span class="sessionCounter__current">10</span>
+                                <span class="sessionCounter__total">/ 29</span>
+                            </p>
+                            <button type="button" class="sessionPopup__close" aria-label="Fermer la session" title="Fermer (Échap)">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                            </button>
+                        </div>
+                    </header>
+
+                    <div class="sessionPopup__main">
+                        <div class="sessionStage">
+                            <button type="button" class="sessionStage__arrow sessionPrev" aria-label="Flashcard précédente">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                            </button>
+
+                            <div class="sessionStage__cardZone">
+                                <article class="flashcard sessionCard">
+                                    <div class="flashcard__inner">
+                                        <div class="flashcard__face flashcard__face--front">
+                                            <p>Quelle est la formule de l'énergie cinétique ?</p>
+                                        </div>
+                                        <div class="flashcard__face flashcard__face--back">
+                                            <p>Ec = ½ × m × v²</p>
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+
+                            <button type="button" class="sessionStage__arrow sessionNext" aria-label="Flashcard suivante">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                            </button>
+                        </div>
+
+                        <div class="sessionAnswers">
+                            <button type="button" class="sessionAnswers__button sessionAnswers__button--unknown sessionUnknownButton">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                <span>Je ne sais pas</span>
+                            </button>
+                            <button type="button" class="sessionAnswers__button sessionAnswers__button--known sessionKnownButton">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span>Je sais</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <footer class="sessionPopup__footer">
+                        <!-- carrousel des flashcards réduites ; --known / --unknown = déjà répondue, --current = affichée -->
+                        <ol class="sessionCarousel">
+                            <li><button type="button" class="sessionMini sessionMini--known">Formule de la vitesse</button></li>
+                            <li><button type="button" class="sessionMini sessionMini--known">Unité de la force</button></li>
+                            <li><button type="button" class="sessionMini sessionMini--unknown">Loi d'Ohm</button></li>
+                            <li><button type="button" class="sessionMini sessionMini--known">Masse volumique de l'eau</button></li>
+                            <li><button type="button" class="sessionMini sessionMini--known">Définition du travail</button></li>
+                            <li><button type="button" class="sessionMini sessionMini--unknown">Puissance électrique</button></li>
+                            <li><button type="button" class="sessionMini sessionMini--known">Poids d'un objet</button></li>
+                            <li><button type="button" class="sessionMini sessionMini--known">Accélération de la pesanteur</button></li>
+                            <li><button type="button" class="sessionMini sessionMini--unknown">Énergie potentielle</button></li>
+                            <li><button type="button" class="sessionMini sessionMini--current" aria-current="true">Énergie cinétique</button></li>
+                            <li><button type="button" class="sessionMini">Conservation de l'énergie</button></li>
+                            <li><button type="button" class="sessionMini">Loi des nœuds</button></li>
+                            <li><button type="button" class="sessionMini">Loi des mailles</button></li>
+                            <li><button type="button" class="sessionMini">Résistances en série</button></li>
+                            <li><button type="button" class="sessionMini">Résistances en parallèle</button></li>
+                            <li><button type="button" class="sessionMini">Intensité du courant</button></li>
+                        </ol>
+                    </footer>
                 </div>
             </div>
         </main>

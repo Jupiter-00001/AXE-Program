@@ -33,6 +33,7 @@
 //AI made
 @use 'components/scolar/_folder.scss';
 //end AI made
+@use 'components/scolar/_session.scss';
 
 //AI made : les effets (ex. .error) restent en dernier pour passer par-dessus les styles des composants
 @use 'components/_effects.scss';

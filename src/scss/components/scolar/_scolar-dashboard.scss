@@ -409,6 +409,19 @@
             }
         }
 
+        // lancement d'une session de révision, en ocre pour se distinguer de la création
+        &--session {
+            background: var(--accent-secondary);
+            border-color: transparent;
+            color: var(--on-brand);
+
+            &:hover:not(:disabled) {
+                background: color-mix(in srgb, var(--accent-secondary), black 12%);
+                border-color: transparent;
+                color: var(--on-brand);
+            }
+        }
+
         // display: inline-flex ci-dessus écraserait l'attribut hidden : on le rétablit
         &[hidden] {
             display: none;
