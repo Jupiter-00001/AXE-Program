@@ -111,6 +111,15 @@ export function deltaToHTML (viewer, delta) {
     return DOMPurify.sanitize(html);
 }
 
+// texte brut d'un Delta, sur une seule ligne (images et formules ignorées)
+export function deltaToText (viewer, delta) {
+    viewer.setContents(delta);
+
+    return viewer.getText()
+        .trim()                   // Quill finit toujours par un "\n"
+        .replaceAll("\n", " ");
+}
+
 export function renderFlashcard (packet) {
     let element = document.createElement("div");
     let viewer = new Quill(element, { readOnly: true, modules: { toolbar: false } });
