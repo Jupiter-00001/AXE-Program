@@ -83,6 +83,15 @@ export function getSelectedElements () {
 
 
 
+export function getSelectedFlashcardsId () {
+    const selectedFlashcards = flashcardBox.querySelectorAll(".flashcard--selected")
+    const selectedFlashcardsIds = Array.from(selectedFlashcards).map(flashcard => flashcard.dataset.explorerElementId) //Array.from() transo nodeList en array
+    debug(selectedFlashcardsIds)
+    return selectedFlashcardsIds
+}
+
+
+
 export function compareElementPosition (A, B) {
     debug("A :")
     debug(A);
