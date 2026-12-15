@@ -19,6 +19,18 @@
     align-items: center;
     gap: var(--space-4);
 
+    // sticky sans fond : floute le contenu qui défile dessous.
+    // Sur un pseudo-élément et pas sur .header : un backdrop-filter sur .header
+    // deviendrait le repère du .mobile-menu (position: fixed) au lieu de la fenêtre
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        pointer-events: none;
+    }
 
     transition: background var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease);
 
