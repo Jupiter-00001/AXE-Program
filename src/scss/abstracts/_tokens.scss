@@ -141,6 +141,9 @@
 
     --grain-opacity: 0.06;
 
+    // ombres de feuillage du fond (_leafShadows.scss), vert forêt très transparent
+    --leaf-shadow: rgba(27, 67, 50, 0.13);
+
     //AI made : dossiers de flashcards (couche arrière, couche avant, feuilles du fond vers l'avant)
     --folder-back: #D97706;
     --folder-front: #F59E0B;
@@ -192,6 +195,9 @@
 
     --header-bg: rgba(17, 26, 21, 0.72);
     --scrollbar-thumb: rgba(82, 183, 136, 0.35);
+
+    // pas d'ombres de feuillage la nuit : les rayons (sideRays) prennent le relais
+    --leaf-shadow: transparent;
 
     //AI made : dossiers un peu plus sombres pour ne pas éblouir sur fond sombre
     --folder-back: #B45309;

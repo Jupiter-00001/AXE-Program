@@ -1,0 +1,19 @@
+//AI made
+// Ombres de feuillage (komorebi) : le pendant du thème clair aux rayons du thème sombre.
+// La nuit, des rayons de lumière (sideRays) ; le jour, l'ombre de feuilles projetée par le soleil,
+// depuis le même coin haut-droit. Le SVG sert de masque : la couleur et l'opacité viennent
+// des tokens (--leaf-shadow), transparentes en sombre.
+
+.fx::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: min(80vw, 1200px);
+    aspect-ratio: 5 / 4;
+    background: var(--leaf-shadow);
+    -webkit-mask: url("../../src/assets/leafShadows.svg") no-repeat top right / contain;
+    mask: url("../../src/assets/leafShadows.svg") no-repeat top right / contain;
+    transition: background var(--dur-slow) var(--ease);
+}
+//end AI made
