@@ -22,7 +22,7 @@ import {
 
 import { renderRecalls, recallPlace, renderMoreCard, clearRecalls, getCardCapacity } from "./dashboardUI.js";
 //AI made
-import { renderDashboardStats, renderWeeklyChart, renderTodayScore } from "./dashboardUI.js";
+import { renderDashboardStats, renderWeeklyChart, renderTodayScore, getChartDayCount } from "./dashboardUI.js";
 
 // ---- Deux lignes de cartes maximum, puis une carte « + N autres » ----
 
@@ -180,7 +180,9 @@ export function reactHabit (habitArray) {
 
     renderTodayScore(doneHabits.length, totalToday);
     renderDashboardStats(doneHabits.length, totalToday, weekTotal);
-    renderWeeklyChart(dailyCounts);
+    // hauteur des barres : pourcentage d'habitudes faites, et non leur nombre
+    // autant de jours que la largeur du graphique le permet (entre 7 et 90)
+    renderWeeklyChart(computeDailyRates(habitArray, getChartDayCount()));
 
 }
 
@@ -206,6 +208,69 @@ export function computeDailyCompletions (habitArray, days) {
     }
 
     return counts;
+}
+
+
+// vrai si l'habitude était à faire le jour `day` (minuit), avec les mêmes règles que le dashboard du jour :
+//   interval : `value` jours (ou plus) depuis la dernière exécution d'avant ce jour (ou la création)
+//   weekly / monthly : le jour fait partie des jours choisis
+// Une habitude créée après ce jour n'était pas encore à faire.
+function isHabitDueOn (habit, day) {
+    if (startOfDay(Number(habit.createdAt)) > day) return false;
+
+    const { type, value } = habit.frequency;
+
+    switch (type) {
+        case "interval": {
+            // dernière exécution strictement avant ce jour
+            const previous = (habit.executions ?? [])
+                .map(Number)
+                .filter(execution => startOfDay(execution) < day)
+                .at(-1) ?? Number(habit.createdAt);
+
+            return diffInDays(previous, day) >= Number(value);
+        }
+
+        case "weekly":
+            return (value ?? []).map(Number).includes(day.getDay());
+
+        case "monthly":
+            return (value ?? []).map(Number).includes(day.getDate());
+
+        default:
+            return false;
+    }
+}
+
+// pourcentage (0 à 100) des habitudes à faire qui ont été faites, par jour, sur les `days` derniers jours
+// (le dernier = aujourd'hui). Une habitude faite ce jour-là compte toujours comme « à faire » ce jour-là,
+// comme dans le score du jour (fait + à faire). Jour sans aucune habitude à faire : 0.
+export function computeDailyRates (habitArray, days) {
+    const rates = [];
+    const today = startOfDay(Date.now());
+
+    for (let index = 0; index < days; index++) {
+        const day = new Date(today);
+        day.setDate(today.getDate() - (days - 1 - index));
+
+        let doneCount = 0;
+        let dueCount = 0;
+
+        for (let habit of habitArray) {
+            const doneThatDay = (habit.executions ?? []).some(execution => diffInDays(Number(execution), day) === 0);
+
+            if (doneThatDay) {
+                doneCount++;
+                dueCount++;
+            } else if (isHabitDueOn(habit, day)) {
+                dueCount++;
+            }
+        }
+
+        rates.push(dueCount === 0 ? 0 : Math.round(doneCount / dueCount * 100));
+    }
+
+    return rates;
 }
 
 

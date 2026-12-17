@@ -112,7 +112,8 @@ setupMoreCardEvents();
 //AI made
 import { 
     setupCheckEffects, 
-    setupMidnightRefresh 
+    setupMidnightRefresh,
+    setupWeeklyChartResize
 } from "./components/dashboard/dashboardEvents.js";
 
 setupCheckEffects();
@@ -125,6 +126,8 @@ document.addEventListener("DOMContentLoaded", () => {
     setupRecallsCheckmarks();
     //AI made
     setupMidnightRefresh();
+    // après reactHabit : le graphique doit déjà exister
+    setupWeeklyChartResize();
 });
 
 import { 

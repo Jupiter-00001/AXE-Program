@@ -355,48 +355,121 @@ export function renderDashboardStats (doneCount, totalCount, weekTotal) {
 }
 
 
+// nombre de jours affichés par le graphique selon la place disponible :
+// une barre tous les CHART_DAY_WIDTH px, entre une semaine et trois mois
+export const weeklyCanvasWrap = weeklyCanvas?.parentElement ?? null;
+const CHART_MIN_DAYS = 7;
+const CHART_MAX_DAYS = 90;
+const CHART_DAY_WIDTH = 22;
+
+export function getChartDayCount () {
+    if (!weeklyCanvasWrap) return CHART_MIN_DAYS;
+
+    const fitting = Math.floor(weeklyCanvasWrap.clientWidth / CHART_DAY_WIDTH);
+    return Math.min(CHART_MAX_DAYS, Math.max(CHART_MIN_DAYS, fitting));
+}
+
+// date de la barre n° index, sur un graphique de dayCount jours (la dernière = aujourd'hui)
+function getChartDate (index, dayCount) {
+    const date = new Date();
+    date.setDate(date.getDate() - (dayCount - 1 - index));
+    return date;
+}
+
+// une semaine : "lun", "mar"… ; plus long : le numéro du jour sur deux chiffres ("01" à "31"),
+// le jour de la semaine se répéterait
+function getChartLabels (dayCount) {
+    return Array.from({ length: dayCount }, (_, index) => {
+        const date = getChartDate(index, dayCount);
+
+        return dayCount <= 7
+            ? date.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "")
+            : String(date.getDate()).padStart(2, "0");
+    });
+}
+
+// couleur d'une barre selon son pourcentage : rouge en dessous de CHART_LOW_MAX,
+// ocre jusqu'à CHART_MID_MAX, vert au-delà
+const CHART_LOW_MAX = 40;
+const CHART_MID_MAX = 70;
+let chartColors = null; // couleurs du thème courant, cf. getChartColors / updateWeeklyChartColors
+
+// fonction "scriptable" de Chart.js : appelée pour chaque barre, context.raw est sa valeur
+function getBarColor (context) {
+    const rate = context.raw ?? 0;
+
+    if (rate < CHART_LOW_MAX) return chartColors.low;
+    if (rate < CHART_MID_MAX) return chartColors.mid;
+    return chartColors.high;
+}
+
 //AI made
-// crée le graphique au premier appel, puis se contente de mettre à jour ses données
-export function renderWeeklyChart (dailyCounts) {
+// crée le graphique au premier appel, puis se contente de mettre à jour ses données.
+// dailyRates : pourcentage (0 à 100) d'habitudes faites par jour, cf. computeDailyRates
+// (sa longueur, le nombre de jours, peut changer d'un appel à l'autre : cf. getChartDayCount)
+export function renderWeeklyChart (dailyRates) {
 
     if (!weeklyCanvas || !window.Chart) return;
 
+    const labels = getChartLabels(dailyRates.length);
+
     if (weeklyChart) {
-        weeklyChart.data.datasets[0].data = dailyCounts;
+        weeklyChart.data.labels = labels;
+        weeklyChart.data.datasets[0].data = dailyRates;
         weeklyChart.update();
         return;
     }
 
-    const labels = dailyCounts.map((_, index) => {
-        const date = new Date();
-        date.setDate(date.getDate() - (dailyCounts.length - 1 - index));
-
-        return date.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "");
-    });
-
     const colors = getChartColors();
+    chartColors = colors;
 
     weeklyChart = new window.Chart(weeklyCanvas, {
         type: "bar",
         data: {
             labels,
             datasets: [{
-                data: dailyCounts,
-                backgroundColor: colors.bar,
-                borderRadius: 8,
-                maxBarThickness: 28
+                data: dailyRates,
+                // couleur selon le pourcentage de la barre (cf. getBarColor)
+                backgroundColor: getBarColor,
+                hoverBackgroundColor: getBarColor,
+                // barre de 18 px dont 2 px de bordure transparente de chaque côté : 14 px visibles.
+                // Au survol, la bordure prend la couleur de la barre : elle passe à 18 px
+                // (Chart.js ne sait pas changer la largeur d'une seule barre, mais il anime ses couleurs)
+                barThickness: 18,
+                borderWidth: { left: 2, right: 2, top: 0, bottom: 0 },
+                hoverBorderWidth: { left: 2, right: 2, top: 0, bottom: 0 },
+                borderColor: "transparent",
+                hoverBorderColor: getBarColor,
+                borderRadius: 8
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false }, tooltip: { enabled: true } },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    enabled: true,
+                    callbacks: {
+                        // date complète en titre : "lundi 15 décembre"
+                        title: items => getChartDate(items[0].dataIndex, items[0].chart.data.labels.length)
+                            .toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }),
+                        label: context => `${context.parsed.y} % des habitudes faites`
+                    }
+                }
+            },
             scales: {
-                x: { grid: { display: false }, ticks: { color: colors.text } },
-                y: { beginAtZero: true, ticks: { precision: 0, color: colors.text }, grid: { color: colors.grid } }
+                // pas d'étiquettes en biais : Chart.js en saute quelques-unes s'il manque de place
+                x: { grid: { display: false }, ticks: { color: colors.text, font: { family: colors.numberFont, style: "italic" }, maxRotation: 0, autoSkipPadding: 6 } },
+                // toujours de 0 à 100 % : une semaine à 50 % ne doit pas avoir l'air pleine
+                y: { min: 0, max: 100, ticks: { stepSize: 25, color: colors.text, callback: value => `${value} %` }, grid: { color: colors.grid } }
             }
         }
     });
+
+    // un canvas ne se redessine pas tout seul quand une police finit de charger (font-display: swap) :
+    // sans ça, les numéros resteraient dans la police de secours jusqu'au prochain rendu
+    document.fonts.load('italic 12px "Clash Grotesk"').then(() => weeklyChart.update());
 
 }
 
@@ -408,9 +481,13 @@ function getChartColors () {
     const read = (name, fallback) => rootStyles.getPropertyValue(name).trim() || fallback;
 
     return {
-        bar: read("--accent", "#2D6A4F"),
+        low: read("--chart-low", "#A84B4B"),    // rouge sobre : peu d'habitudes faites
+        mid: read("--chart-mid", "#A0661A"),    // ocre : entre les deux
+        high: read("--chart-high", "#2D6A4F"),  // vert : beaucoup d'habitudes faites
         grid: read("--border", "#E2E8E1"),
-        text: read("--ink-soft", "#56645B")
+        text: read("--ink-soft", "#56645B"),
+        // police des chiffres (Clash Grotesk), comme le score du dashboard
+        numberFont: read("--font-number", "sans-serif")
     };
 }
 
@@ -423,7 +500,8 @@ export function updateWeeklyChartColors () {
 
     const colors = getChartColors();
 
-    weeklyChart.data.datasets[0].backgroundColor = colors.bar;
+    // les barres relisent chartColors à chaque dessin (getBarColor) : il suffit de le remplacer
+    chartColors = colors;
     weeklyChart.options.scales.x.ticks.color = colors.text;
     weeklyChart.options.scales.y.ticks.color = colors.text;
     weeklyChart.options.scales.y.grid.color = colors.grid;

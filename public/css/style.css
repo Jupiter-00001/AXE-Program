@@ -101,6 +101,10 @@
   --accent-secondary: var(--brand-secondary);
   --success: var(--brand-success);
   --danger: #DC2626;
+  /* graphique du dashboard : couleur des barres selon le % d'habitudes faites */
+  --chart-low: #A84B4B; /* rouge brique, plus sobre que --danger */
+  --chart-mid: var(--accent-secondary); /* ocre */
+  --chart-high: var(--accent); /* vert forêt */
   /* fond des pilules foncées (menu, date, footer) */
   --pill-bg: var(--brand-primary-ink);
   /* case à cocher des habitudes du dashboard (_checkmark.scss) */
@@ -144,6 +148,9 @@
   --accent-secondary: var(--brand-secondary-light);
   --success: #3DDC84;
   --danger: #F87171;
+  --chart-low: #D98080;
+  --chart-mid: var(--accent-secondary);
+  --chart-high: var(--accent);
   /* plus clair que le fond sombre, sinon les pilules disparaissent */
   --pill-bg: #1E3A2C;
   /* le vert très foncé de marque disparaîtrait sur fond sombre */

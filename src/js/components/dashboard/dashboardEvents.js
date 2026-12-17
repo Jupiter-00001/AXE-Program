@@ -11,11 +11,11 @@ import {
     safeQueryAll,
     safeId
 } from "./../../utils/dom.js"
-import { reactHabit, toggleExpanded, getVisibleIds } from "./dashboard.js";
+import { reactHabit, toggleExpanded, getVisibleIds, computeDailyRates } from "./dashboard.js";
 //AI made
 import { resetMissedStreaks } from "./dashboard.js";
 //AI made
-import { recallPlace, playCheckPulse, replayCardsIntro, playCardsExit, animateGridHeight, shrinkGridTo, endGridShrink } from "./dashboardUI.js";
+import { recallPlace, playCheckPulse, replayCardsIntro, playCardsExit, animateGridHeight, shrinkGridTo, endGridShrink, renderWeeklyChart, getChartDayCount, weeklyCanvasWrap } from "./dashboardUI.js";
 import { burstConfetti } from "./../../utils/effects.js";
 
 
@@ -136,4 +136,24 @@ export function setupMidnightRefresh () {
 
         setupMidnightRefresh();
     }, nextMidnight - now + 1000);
+}
+
+
+// graphique : quand sa largeur change (fenêtre redimensionnée…), on ajoute ou retire des jours
+// pour remplir la place (entre une semaine et trois mois, cf. getChartDayCount)
+export function setupWeeklyChartResize () {
+    if (!weeklyCanvasWrap) return;
+
+    let dayCount = getChartDayCount();
+
+    const observer = new ResizeObserver(() => {
+        const newDayCount = getChartDayCount();
+        // la plupart des redimensionnements ne changent pas le nombre de jours : rien à recalculer
+        if (newDayCount === dayCount) return;
+
+        dayCount = newDayCount;
+        renderWeeklyChart(computeDailyRates(habitArray, dayCount));
+    });
+
+    observer.observe(weeklyCanvasWrap);
 }
