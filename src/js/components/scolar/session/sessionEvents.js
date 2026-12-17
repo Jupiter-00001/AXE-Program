@@ -11,6 +11,7 @@ import {
     startTimer 
 } from "../../../utils/timer.js";
 import { 
+    getAllFlashcardsId,
     getSelectedFlashcardsId 
 } from "../selection/selectionUI.js";
 import { 
@@ -50,12 +51,15 @@ export function setupSessionPopup() {
     if (!exists(sessionLaunchButton) || !exists(sessionOverlay)) return;
 
     sessionLaunchButton.addEventListener("click", () => {
-        if (getSelectedFlashcardsId().length === 0) {
-            showErrorPopup("Aucune flashcards selectionnée")
+        const selectedIds = getSelectedFlashcardsId();
+        const flashcardsIds = selectedIds.length === 0 ? getAllFlashcardsId() : selectedIds;
+
+        if (flashcardsIds.length === 0) {
+            showErrorPopup("Aucune flashcard dans ce dossier : créez-en une pour lancer une session")
             return
         }
         openSessionPopup();
-        startSession();
+        startSession(flashcardsIds);
     });
     sessionCloseButton.addEventListener("click", () => {
         closeSessionPopup();
@@ -100,10 +104,8 @@ export function setupSessionCarouselWheel() {
 }
 
 
-export function startSession () {
+export function startSession (flashcardsIds) {
     stopTimer = startTimer(sessionTimer);
-
-    const flashcardsIds = getSelectedFlashcardsId();
     
     addIdsToSession(flashcardsIds);
 

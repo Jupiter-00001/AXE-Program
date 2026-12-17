@@ -90,6 +90,12 @@ export function getSelectedFlashcardsId () {
 
 
 
+// ids de toutes les flashcards affichées dans le dossier actuel, dans l'ordre de la page
+export function getAllFlashcardsId () {
+    const flashcards = flashcardBox.querySelectorAll('[data-explorer-element-type="flashcard"]');
+    return Array.from(flashcards).map(flashcard => flashcard.dataset.explorerElementId);
+}
+
 export function compareElementPosition (A, B) {   
     const pos = A.compareDocumentPosition(B);
 
