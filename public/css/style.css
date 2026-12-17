@@ -3056,7 +3056,7 @@ td:last-child {
   transform: translateX(0);
 }
 .folder:hover .folder__title, .folder:focus-visible .folder__title {
-  right: 88px;
+  right: 122px;
 }
 .folder__commands {
   position: absolute;
@@ -3090,6 +3090,10 @@ td:last-child {
   color: var(--ink-soft);
   cursor: pointer;
   transition: all var(--dur-fast) var(--ease);
+}
+.folder__commands__button--play:hover {
+  background-color: color-mix(in srgb, var(--accent-secondary) 14%, transparent);
+  color: var(--accent-secondary);
 }
 .folder__commands__button--edit:hover {
   background-color: var(--bg-soft);
@@ -3284,6 +3288,24 @@ td:last-child {
   font-size: var(--text-lg);
   color: var(--ink-soft);
 }
+.sessionEnd__score {
+  display: flex;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+}
+.sessionEnd__scoreItem {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+.sessionEnd__scoreItem--known {
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+  color: var(--success);
+}
+.sessionEnd__scoreItem--unknown {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
 
 .sessionStage__cardZone {
   overflow: clip;
@@ -3402,6 +3424,7 @@ td:last-child {
   line-height: 1.3;
   text-align: center;
   overflow: hidden;
+  cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
 .sessionMini:hover, .sessionMini:focus-visible {

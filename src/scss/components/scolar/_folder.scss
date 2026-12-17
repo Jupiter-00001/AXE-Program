@@ -149,7 +149,7 @@
     // le titre s'arrête avant la barre d'actions (tronqué avec "…") au lieu de passer dessous
     &:hover &__title,
     &:focus-visible &__title {
-        right: 88px;
+        right: 122px; // 3 boutons (play, renommer, supprimer)
     }
 
     &__commands {
@@ -193,6 +193,11 @@
 
             transition: all var(--dur-fast) var(--ease);
 
+            // ocre, comme le bouton « Lancer une session » de la barre d'outils
+            &--play:hover {
+                background-color: color-mix(in srgb, var(--accent-secondary) 14%, transparent);
+                color: var(--accent-secondary);
+            }
             &--edit:hover {
                 background-color: var(--bg-soft);
                 color: var(--accent);

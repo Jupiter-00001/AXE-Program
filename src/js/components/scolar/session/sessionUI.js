@@ -112,6 +112,18 @@ export function highlightSmallSessionCard (index) {
     current.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
 }
 
+// pastille verte / rouge sur la petite carte d'une flashcard à laquelle on a répondu.
+// state : "known" ou "unknown" (remplace une réponse précédente sur la même carte)
+export function markSmallSessionCard (index, state) {
+    if (!exists(sessionCarousel)) return;
+
+    const smallCard = sessionCarousel.querySelector(`[data-session-index="${index}"]`);
+    if (!smallCard) return;
+
+    smallCard.classList.remove("sessionMini--known", "sessionMini--unknown");
+    smallCard.classList.add(`sessionMini--${state}`);
+}
+
 // Remplace le contenu de la zone de la carte en le faisant défiler comme un carrousel :
 // l'ancien contenu sort d'un côté pendant que le nouveau entre de l'autre.
 // direction : "next" (vers la gauche), "prev" (vers la droite) ou null (remplacement direct)
@@ -177,8 +189,9 @@ export function displaySessionCard (flashcardId, direction = null) {
 }
 
 
-// écran de fin, à la place de la grande carte (après "suivant" sur la dernière flashcard)
-export function displaySessionEnd (cardCount) {
+// écran de fin, à la place de la grande carte (après "suivant" sur la dernière flashcard).
+// score : { known, unknown }, le nombre de réponses de chaque sorte (cf. getSessionScore)
+export function displaySessionEnd (cardCount, score) {
     if (!exists(sessionCardZone)) return;
 
     const end = document.createElement("div");
@@ -195,6 +208,23 @@ export function displaySessionEnd (cardCount) {
         : "Vous avez vu la flashcard.";
 
     end.append(title, text);
+
+    // score, seulement si l'utilisateur a répondu à au moins une carte
+    if (score.known + score.unknown > 0) {
+        const scoreLine = document.createElement("p");
+        scoreLine.classList.add("sessionEnd__score");
+
+        const known = document.createElement("span");
+        known.classList.add("sessionEnd__scoreItem", "sessionEnd__scoreItem--known");
+        known.textContent = `${score.known} ${score.known > 1 ? "sues" : "sue"}`;
+
+        const unknown = document.createElement("span");
+        unknown.classList.add("sessionEnd__scoreItem", "sessionEnd__scoreItem--unknown");
+        unknown.textContent = `${score.unknown} à revoir`;
+
+        scoreLine.append(known, unknown);
+        end.appendChild(scoreLine);
+    }
 
     swapSessionContent(end, "next"); // on n'arrive à la fin qu'en avançant
     toggleSessionAnswers(false);

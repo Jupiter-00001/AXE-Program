@@ -19,8 +19,13 @@ import {
     clearSession, 
     session, 
     setSessionAnswer, 
-    setSessionIndex
+    setSessionIndex,
+    getSessionScore,
+    getFolderSessionIds
 } from "./session.js";
+import {
+    flashcardBox
+} from "../scolarUI.js";
 import {
     sessionLaunchButton,
     sessionOverlay,
@@ -36,6 +41,7 @@ import {
     displaySessionEnd,
     highlightSmallSessionCard,
     updateSessionCounter,
+    markSmallSessionCard,
     sessionPrevButton,
     sessionNextButton,
     sessionKnownButton,
@@ -122,7 +128,7 @@ export function closeSession () {
     stopTimer = null;
 
     clearSession();
-    debug("session terminée en", duration, "s");
+    //debug("session terminée en", duration, "s");
 }
 
 export function goToNextCard () {
@@ -141,7 +147,7 @@ export function goToNextCard () {
     updateSessionCounter(newIndex, session.ids.length);
 
     if (newIndex === session.ids.length) {
-        displaySessionEnd(session.ids.length);
+        displaySessionEnd(session.ids.length, getSessionScore());
         return;
     }
 
@@ -196,22 +202,77 @@ export function setupKeyboardArrowsSession () {
 
 
 
+// va directement à la carte d'index `index` (clic sur une petite carte du carrousel).
+// Le sens de l'animation dépend de la position de la carte par rapport à l'actuelle
+export function goToCard (index) {
+    if (index === session.currentIndex) return;
+    if (index < 0 || index >= session.ids.length) return;
+
+    const direction = index > session.currentIndex ? "next" : "prev";
+
+    setSessionIndex(index);
+    displaySessionCard(session.ids[index], direction);
+    highlightSmallSessionCard(index);
+    updateSessionCounter(index, session.ids.length);
+}
+
+// enregistre la réponse à la carte affichée puis passe à la suivante.
+// state : "known" ou "unknown"
+function answerCurrentCard (state) {
+    // écran de fin : aucune carte à laquelle répondre
+    if (session.currentIndex >= session.ids.length) return;
+
+    const cardId = session.ids[session.currentIndex];
+    // avant goToNextCard : l'écran de fin lit le score
+    setSessionAnswer(cardId, state);
+    markSmallSessionCard(session.currentIndex, state);
+
+    goToNextCard();
+}
+
 export function setupAnswersButtons () {
     if (!exists(sessionKnownButton)) return;
     if (!exists(sessionUnknownButton)) return;
 
-    sessionKnownButton.addEventListener("click", () =>{
-        const cardId = session.ids[session.currentIndex];
-        goToNextCard();
-
-        setSessionAnswer(cardId, true)
-        
-    })
+    sessionKnownButton.addEventListener("click", () => {
+        answerCurrentCard("known");
+    });
 
     sessionUnknownButton.addEventListener("click", () => {
-        const cardId = session.ids[session.currentIndex];
-        goToNextCard();
+        answerCurrentCard("unknown");
+    });
+}
 
-        setSessionAnswer(cardId, false)
-    })
+// clic sur une petite carte du carrousel : on affiche cette flashcard en grand
+// (listener délégué : les petites cartes sont recréées à chaque session)
+export function setupSessionMiniCards () {
+    if (!exists(sessionCarousel)) return;
+
+    sessionCarousel.addEventListener("click", (event) => {
+        const smallCard = event.target.closest(".sessionMini");
+        if (!smallCard) return;
+
+        goToCard(Number(smallCard.dataset.sessionIndex));
+    });
+}
+
+// bouton « play » d'un dossier : session sur ses flashcards et celles de ses sous-dossiers
+export function setupFolderSessionButton () {
+    if (!exists(flashcardBox)) return;
+
+    flashcardBox.addEventListener("click", (event) => {
+        const playButton = event.target.closest(".folder__commands__button--play");
+        if (!playButton) return;
+
+        const folder = playButton.closest(".folder");
+        const flashcardsIds = getFolderSessionIds(folder.dataset.explorerElementId);
+
+        if (flashcardsIds.length === 0) {
+            showErrorPopup("Ce dossier ne contient aucune flashcard, même dans ses sous-dossiers");
+            return;
+        }
+
+        openSessionPopup();
+        startSession(flashcardsIds);
+    });
 }

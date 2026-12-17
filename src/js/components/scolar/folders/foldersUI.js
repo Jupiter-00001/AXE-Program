@@ -91,6 +91,13 @@ export function renderFolder(packet) {
         const commands = document.createElement("div");
         commands.classList.add("folder__commands");
 
+        // lance une session de révision sur le dossier et ses sous-dossiers
+        const play = document.createElement("div");
+        play.classList.add("folder__commands__button", "folder__commands__button--play");
+        play.dataset.folderCommandAction = "play";
+        play.title = "Réviser ce dossier (sous-dossiers compris)";
+        play.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>';
+
         const edit = document.createElement("div");
         edit.classList.add("folder__commands__button", "folder__commands__button--edit");
         edit.dataset.folderCommandAction = "edit";
@@ -103,6 +110,7 @@ export function renderFolder(packet) {
         del.title = "Supprimer";
         del.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
 
+        commands.appendChild(play);
         commands.appendChild(edit);
         commands.appendChild(del);
         button.appendChild(commands);

@@ -195,7 +195,9 @@ import {
     setupSessionNextCardButton, 
     setupSessionPrevCardButton,
     setupKeyboardArrowsSession,
-    setupAnswersButtons
+    setupAnswersButtons,
+    setupSessionMiniCards,
+    setupFolderSessionButton
 } from "./components/scolar/session/sessionEvents.js";
 setupSessionPopup();
 setupSessionCarouselWheel();
@@ -203,6 +205,8 @@ setupSessionNextCardButton();
 setupSessionPrevCardButton();
 setupKeyboardArrowsSession();
 setupAnswersButtons();
+setupSessionMiniCards();
+setupFolderSessionButton();
 //AI made
 import { logStorageSize } from "./services/storage/storageSize.js";
 logStorageSize();
