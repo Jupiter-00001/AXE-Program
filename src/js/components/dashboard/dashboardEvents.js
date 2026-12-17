@@ -15,7 +15,7 @@ import { reactHabit, toggleExpanded, getVisibleIds, computeDailyRates } from "./
 //AI made
 import { resetMissedStreaks } from "./dashboard.js";
 //AI made
-import { recallPlace, playCheckPulse, replayCardsIntro, playCardsExit, animateGridHeight, shrinkGridTo, endGridShrink, renderWeeklyChart, getChartDayCount, weeklyCanvasWrap } from "./dashboardUI.js";
+import { recallPlace, playCheckPulse, replayCardsIntro, playCardsExit, animateGridHeight, shrinkGridTo, endGridShrink, renderWeeklyChart, getChartDayCount, weeklyCanvasWrap, getGridColumnCount } from "./dashboardUI.js";
 import { burstConfetti } from "./../../utils/effects.js";
 
 
@@ -156,4 +156,27 @@ export function setupWeeklyChartResize () {
     });
 
     observer.observe(weeklyCanvasWrap);
+}
+
+
+// grille des habitudes : quand la fenêtre change de taille, le nombre de colonnes peut changer.
+// Les deux lignes visibles (cf. getCardCapacity) sont alors recalculées, sinon la 2e ligne
+// resterait incomplète ou une 3e apparaîtrait
+export function setupHabitsGridResize () {
+    if (!recallPlace) return;
+
+    let columnCount = getGridColumnCount();
+
+    const observer = new ResizeObserver(() => {
+        const newColumnCount = getGridColumnCount();
+        // la plupart des redimensionnements gardent le même nombre de colonnes : rien à refaire
+        if (newColumnCount === columnCount) return;
+
+        columnCount = newColumnCount;
+        reactHabit(habitArray);
+        // les cartes viennent d'être re-rendues : on rebranche les nouvelles checkbox
+        setupRecallsCheckmarks();
+    });
+
+    observer.observe(recallPlace);
 }

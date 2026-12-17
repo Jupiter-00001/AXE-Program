@@ -283,15 +283,20 @@ export function clearRecalls () {
 }
 
 
+// nombre de colonnes de la grille des habitudes : elle est en auto-fill, il dépend de la largeur de l'écran.
+// getComputedStyle renvoie les colonnes réelles, ex. "251.5px 251.5px 251.5px 251.5px"
+export function getGridColumnCount () {
+    if (!recallPlace) return 0;
+    return getComputedStyle(recallPlace).gridTemplateColumns.split(" ").length;
+}
+
 //AI made
 // nombre de places pour des cartes d'habitude : les deux premières lignes de la grille,
 // moins les cartes statiques (score, jauge) qui y sont déjà
 export function getCardCapacity () {
     if (!recallPlace) return 0;
 
-    // la grille est en auto-fill : le nombre de colonnes dépend de la largeur de l'écran.
-    // getComputedStyle renvoie les colonnes réelles, ex. "290px 290px 290px 290px"
-    const columns = getComputedStyle(recallPlace).gridTemplateColumns.split(" ").length;
+    const columns = getGridColumnCount();
     const staticCount = recallPlace.querySelectorAll(".habits__static").length;
 
     return Math.max(0, columns * 2 - staticCount);

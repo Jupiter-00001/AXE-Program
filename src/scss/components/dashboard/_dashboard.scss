@@ -40,16 +40,9 @@
 /* ---------------------------------------------------------------------- */
 
 .habits {
-    // format des flashcards (ratio 3/2), un peu plus étroit (290px au lieu de 300px) :
-    // à 1440px, la zone fait ~1211px, et 4 × 290 + 3 × 12 = 1196px tient sur une ligne
-    --cell-width: 290px;
-
-    // à partir de 1100px de large : au moins 4 colonnes. Si 4 cartes de 290px ne tiennent pas,
-    // elles rétrécissent ensemble (le % est celui de la largeur de .habits, là où la variable est utilisée).
-    // Plus large, la carte reste à 290px et auto-fill ajoute des colonnes comme avant
-    @media (min-width: 1100px) {
-        --cell-width: min(290px, calc((100% - 3 * var(--space-3)) / 4));
-    }
+    // largeur minimale d'une carte (format 3/2, comme les flashcards) :
+    // plus elle est petite, plus il tient de colonnes
+    --cell-min-width: 220px;
 
     flex: 1;
     height: auto;
@@ -58,13 +51,19 @@
     // pas de padding horizontal : les cartes partent du même bord que les titres
     padding: var(--space-2) 0;
 
-    // autant de colonnes de --cell-width que possible, gap fixe.
-    // min() évite de déborder sur petit écran.
+    // autant de colonnes que possible (au moins --cell-min-width chacune), puis elles s'élargissent
+    // toutes ensemble (1fr) pour remplir la ligne : pas de place perdue sur les côtés.
+    // min(…, 100%) évite de déborder sur un écran plus étroit qu'une carte
     display: grid;
-    grid-template-columns: repeat(auto-fill, min(var(--cell-width), 100%));
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--cell-min-width), 100%), 1fr));
     gap: var(--space-3);
-    // le bloc de colonnes est centré : la place en trop est partagée à gauche et à droite
-    justify-content: center;
+
+    // grand écran : les cartes gardent leur taille habituelle (290px), auto-fill ajoute des colonnes
+    // et le bloc de colonnes est centré. L'adaptation ci-dessus ne sert qu'aux largeurs réduites
+    @media (min-width: 1441px) {
+        grid-template-columns: repeat(auto-fill, 290px);
+        justify-content: center;
+    }
 
     // .habits n'est plus jamais vide (cartes statiques) : on teste l'absence de carte générée.
     // le message prend toute une ligne de la grille, sous les cartes statiques
@@ -242,7 +241,7 @@
         background: none;
         border-radius: var(--radius-lg);
 
-        // les cartes peuvent rétrécir (4 colonnes minimum dès 1100px) : le score suit leur largeur (cqw)
+        // la largeur des cartes suit celle de la page : le score suit la largeur de la carte (cqw)
         container-type: inline-size;
 
         display: flex;
@@ -274,7 +273,7 @@
 
         }
         &__score {
-            // 180px sur une carte de 290px ; plus petit si la carte rétrécit (60cqw = 60 % de sa largeur)
+            // 60 % de la largeur de la carte (60cqw), sans dépasser 180px
             font-size: min(180px, 60cqw);
             // la hauteur de ligne par défaut (~1.2 × la taille) ajoute du vide au-dessus et en dessous
             // du chiffre : avec 1, la ligne fait juste 140px
