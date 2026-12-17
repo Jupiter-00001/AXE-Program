@@ -17,6 +17,7 @@ import {
     addIdsToSession, 
     clearSession, 
     session, 
+    setSessionAnswer, 
     setSessionIndex
 } from "./session.js";
 import {
@@ -32,7 +33,9 @@ import {
     renderSmallSessionCard,
     displaySessionCard,
     sessionPrevButton,
-    sessionNextButton
+    sessionNextButton,
+    sessionKnownButton,
+    sessionUnknownButton
 } from "./sessionUI.js";
 
 const LOCAL_DEBUG = true;
@@ -144,4 +147,26 @@ export function setupSessionPrevCardButton () {
     sessionPrevButton.addEventListener("click", () =>{
         goToPrevCard()
     });
+}
+
+
+
+export function setupAnswersButtons () {
+    if (!exists(sessionKnownButton)) return;
+    if (!exists(sessionUnknownButton)) return;
+
+    sessionKnownButton.addEventListener("click", () =>{
+        const cardId = session.ids[session.currentIndex];
+        goToNextCard();
+
+        setSessionAnswer(cardId, true)
+        
+    })
+
+    sessionUnknownButton.addEventListener("click", () => {
+        const cardId = session.ids[session.currentIndex];
+        goToNextCard();
+
+        setSessionAnswer(cardId, false)
+    })
 }

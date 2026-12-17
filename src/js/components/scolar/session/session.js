@@ -23,10 +23,9 @@ export function setSessionIndex (newIndex) {
     session.currentIndex = newIndex
 }
 
-export function setSessionAnswer(flashcardId, state, seconds) {
+export function setSessionAnswer(flashcardId, state) {
     session.answers[flashcardId] = {
-        state: state,      // "known" / "unknown"
-        seconds: seconds   // temps de réflexion, pour l'histo futur
+        state: state,      // "known" / "unknown"   
     };
     
     //debug("réponse", flashcardId, session.answers[flashcardId]);

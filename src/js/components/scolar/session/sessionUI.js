@@ -15,6 +15,8 @@ export const sessionPrevButton = safeQuery(".sessionPrev");
 export const sessionNextButton = safeQuery(".sessionNext");
 export const sessionCarousel = safeQuery(".sessionCarousel");
 export const sessionTimer = safeQuery(".sessionTimer__value");
+export const sessionKnownButton = safeQuery(".sessionKnownButton");
+export const sessionUnknownButton = safeQuery(".sessionUnknownButton");
 
 // viewer Quill invisible, partagé par tout le fichier pour convertir les Delta.
 // Créé au premier besoin : Quill n'est chargé que sur scolar.html, alors que ce module est importé partout
