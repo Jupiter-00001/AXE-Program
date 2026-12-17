@@ -8,7 +8,7 @@ Le projet est découpé en **divisions**. Chacune a son propre objectif et sert 
 
 | Division | Rôle | Statut |
 | --- | --- | --- |
-| **AXE App** | Application de productivité personnelle : habitudes, flashcards, cahiers, agenda, statistiques | En cours |
+| **AXE App** | Application de productivité personnelle : habitudes, flashcards, cahiers, agenda | En cours |
 | **AXE Synapse** | LLM + reconnaissance vocale : transformer ma voix en commandes et opérer dans AXE, puis sur mon PC et mon téléphone | Prévu |
 | **AXE Fractal** | Boîtier connecté (micro, haut-parleur, capteurs de température, d'humidité…) : première implémentation physique d'AXE | Prévu |
 | **AXE Home** | Système domotique de la maison, construit sur la base technique d'AXE Fractal | Prévu |
@@ -59,7 +59,7 @@ Le développement est progressif : chaque fonctionnalité est construite lorsque
 
 ## Librairies
 
-* Chart.js (graphique hebdomadaire du dashboard, futures statistiques)
+* Chart.js (graphique du dashboard)
 * Quill (éditeur de texte riche des flashcards)
 * DOMPurify (nettoyage de HTML, chargé mais pas encore utilisé)
 * Faker (développement uniquement : génération de flashcards de test)
@@ -262,7 +262,36 @@ Points à régler :
 
 * Nettoyer l'historique de navigation quand un dossier qu'il contient est supprimé ou déplacé
 
-### AXE App 3 - Cahiers
+### AXE App 3 - Serveur
+
+Objectif : Mettre les données d'AXE sur un serveur, pour qu'elles ne dépendent plus d'un seul navigateur.
+
+Fonctionnalités :
+
+* Création d'un backend et d'une API REST
+* Migration des données du localStorage vers une base de données
+* Authentification et gestion du compte
+* Synchronisation des données entre appareils
+* Hébergement du serveur
+* Sécurité des données
+
+Technologies envisagées : Node.js, base de données SQL ou NoSQL, API REST.
+
+### AXE App 4 - Application de bureau
+
+Objectif : Rendre AXE installable sur ordinateur, connecté au serveur d'AXE App 3.
+
+Fonctionnalités :
+
+* Migration du front-end vers Electron
+* Installation d'AXE comme application de bureau
+* Accès au système de fichiers local (import d'images et de documents scannés, export)
+* Notifications natives du système
+* Connexion au serveur
+
+Technologies envisagées : Electron, Node.js.
+
+### AXE App 5 - Cahiers
 
 Objectif : Centraliser les cours dans AXE, avec un CRUD complet des cahiers.
 
@@ -281,7 +310,7 @@ Fonctionnalités :
   * Textes / leçon / bilan
 * Ajout d'images et de documents (documents fournis par le professeur, scannés)
 
-### AXE App 4 - Agenda & Organisation
+### AXE App 6 - Agenda & Organisation
 
 Objectif : Ajouter une gestion complète du temps.
 
@@ -293,44 +322,6 @@ Fonctionnalités :
 * Rappels
 * Organisation des tâches
 * Connexion entre habitudes et agenda
-
-### AXE App 5 - Statistiques & Progression
-
-Objectif : Transformer les données d'AXE en informations exploitables.
-
-Fonctionnalités :
-
-* Statistiques personnelles
-* Graphiques de progression
-* Historique des habitudes
-* Calcul des performances
-* Analyse des séries
-* Visualisation des objectifs
-
-### AXE App 6 - Serveur & application de bureau
-
-Objectif : Faire d'AXE une application complète, avec ses données sur un serveur, puis installable sur ordinateur. La mise à jour se fait en deux parties.
-
-#### Partie 1 - Serveur
-
-* Création d'un backend et d'une API REST
-* Migration des données du localStorage vers une base de données
-* Authentification et gestion du compte
-* Synchronisation des données entre appareils
-* Hébergement du serveur
-* Sécurité des données
-
-Technologies envisagées : Node.js, base de données SQL ou NoSQL, API REST.
-
-#### Partie 2 - Application de bureau
-
-* Migration du front-end vers Electron
-* Installation d'AXE comme application de bureau
-* Accès au système de fichiers local (import d'images et de documents scannés, export)
-* Notifications natives du système
-* Connexion au serveur
-
-Technologies envisagées : Electron, Node.js.
 
 À la fin d'AXE App 6, AXE App est terminée et sert de base à AXE Synapse : l'API du serveur devient l'ensemble des commandes que l'IA pourra exécuter.
 
@@ -412,7 +403,7 @@ fonctionnalité → utilisation → amélioration → refactorisation.
 Cloner le projet :
 
 ```bash
-git clone https://github.com/Morgan-Davila/AXE-Program.git
+git clone https://github.com/jupiter-00001/AXE-Program.git
 ```
 
 Installer les dépendances :
