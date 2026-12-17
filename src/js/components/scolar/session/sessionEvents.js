@@ -48,7 +48,7 @@ import {
     sessionUnknownButton
 } from "./sessionUI.js";
 
-const LOCAL_DEBUG = true;
+const LOCAL_DEBUG = false;
 const debug = createDebug(LOCAL_DEBUG);
 let stopTimer = null;
 

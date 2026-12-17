@@ -3,7 +3,7 @@ import { safeQuery, exists } from "../../../utils/dom.js";
 import { getFlashcard } from "../../../services/storage/storageFlashcards.js";
 import { deltaToText, deltaToHTML } from "../flashcards/flashcardsUI.js";
 
-const LOCAL_DEBUG = true;
+const LOCAL_DEBUG = false;
 const debug = createDebug(LOCAL_DEBUG);
 
 export const sessionLaunchButton = safeQuery(".sessionLaunchButton");

@@ -1,7 +1,7 @@
 import { createDebug } from "../../../debug.js";
 import { getFolderFlashcards, getAllSubFolderIds } from "../../../services/storage/storageFolders.js";
 
-const LOCAL_DEBUG = true;
+const LOCAL_DEBUG = false;
 const debug = createDebug(LOCAL_DEBUG);
 
 export const session = {

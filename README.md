@@ -225,30 +225,41 @@ Fonctionnalités :
 
 ### AXE App 2 - Flashcards
 
-**Statut :** en cours
+**Statut :** terminé (AXE App 2.1 : flashcards). AXE App 2.2 (améliorations des habitudes) à venir.
 
 Objectif : Centraliser les révisions dans AXE.
 
-Fonctionnalités terminées :
+Fonctionnalités :
 
-* Création, modification et suppression de flashcards
+* Création, modification et suppression de flashcards (éditeur de texte riche, recto / verso)
 * Classification des flashcards dans des dossiers et sous-dossiers (arborescence sans limite de profondeur)
 * Création, renommage et suppression de dossiers
 * Navigation dans les dossiers : flèches précédent / suivant (historique) et fil d'Ariane
+* Sélection multiple de dossiers et de flashcards : clic, Ctrl+clic, Shift+clic (plage), Ctrl+A, Échap
+* Couper / coller (déplacement dans l'arborescence) et copier / coller de flashcards
+* Suppression de la sélection par appui long (bouton ou touche Suppr), avec une jauge
+* Raccourcis clavier : Ctrl+C, Ctrl+X, Ctrl+V, Suppr, Ctrl+A, Échap
+* Session de révision lancée sur une sélection, sur le dossier ouvert ou sur un dossier et ses sous-dossiers :
+  * chronomètre et compteur de cartes
+  * navigation entre les cartes (boutons, flèches du clavier, carrousel des cartes réduites)
+  * réponses « Je sais » / « Je ne sais pas », marquées sur les cartes réduites
+  * écran de fin avec le score
 
-Prochaines fonctionnalités :
+Améliorations du dashboard livrées avec cette version :
 
-* Sélection multiple de dossiers et de flashcards (clic, Ctrl+clic, Échap pour désélectionner)
-* Couper / coller de dossiers et de flashcards (déplacement dans l'arborescence)
-* Copier / coller de dossiers et de flashcards (copie récursive des sous-dossiers, avec de nouveaux identifiants)
+* Graphique du pourcentage d'habitudes faites par jour, coloré selon le score, sur 7 à 90 jours selon la place
+* Cartes d'habitudes qui s'adaptent à la largeur de la page
+
+Prévu pour la version corrective :
+
+* Copier / coller de dossiers (copie récursive des sous-dossiers, avec de nouveaux identifiants)
 * Glisser-déposer de la sélection vers un dossier de la grille ou du fil d'Ariane
-* Raccourcis clavier : Ctrl+C, Ctrl+X, Ctrl+V, Suppr
-* Session de révision lancée sur un dossier ou une sélection de flashcards
 * Impression des flashcards (d'une carte, d'un dossier ou d'une sélection)
+* Corbeille : restaurer les éléments supprimés
+* Temps de réflexion par carte dans les sessions de révision
 
 Points à régler :
 
-* Choisir le comportement du clic (sélectionner ou ouvrir) quand la sélection multiple arrivera
 * Nettoyer l'historique de navigation quand un dossier qu'il contient est supprimé ou déplacé
 
 ### AXE App 3 - Cahiers
