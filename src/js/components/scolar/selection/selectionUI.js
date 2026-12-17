@@ -163,6 +163,25 @@ export function hasSelection () {
 
 export const selectionDeleteButton = safeQuery(".selectionDeleteButton");
 
+// durée d'appui (bouton ou touche Suppr) avant que la suppression soit faite.
+// Passée au CSS (--hold-duration) pour que la jauge se remplisse exactement en même temps
+export const DELETE_HOLD_DURATION = 750;
+if (exists(selectionDeleteButton)) {
+    selectionDeleteButton.style.setProperty("--hold-duration", `${DELETE_HOLD_DURATION}ms`);
+}
+
+// jauge rouge du bouton "Supprimer (n)" : se remplit de gauche à droite pendant l'appui
+export function startDeleteGauge () {
+    if (!exists(selectionDeleteButton)) return;
+    selectionDeleteButton.classList.add("selectionDeleteButton--holding");
+}
+
+// vide la jauge (appui relâché trop tôt, ou suppression faite)
+export function resetDeleteGauge () {
+    if (!exists(selectionDeleteButton)) return;
+    selectionDeleteButton.classList.remove("selectionDeleteButton--holding");
+}
+
 // affiche le bouton "Supprimer (n)" s'il y a une sélection, le cache sinon.
 // À appeler à chaque fois que la sélection change (sélection, désélection, re-rendu de la grille)
 export function updateDeleteButton () {

@@ -23,6 +23,9 @@ import {
     getSelectedElements,
     clearCutStyle,
     selectionDeleteButton,
+    DELETE_HOLD_DURATION,
+    startDeleteGauge,
+    resetDeleteGauge,
     selectAll
 } from "./selectionUI.js";
 
@@ -229,24 +232,60 @@ export function setupPaste () {
 }
 
 
-// touche Suppr et bouton "Supprimer (n)" : les deux appellent deleteSelection
+// suppression par appui long : DELETE_HOLD_DURATION ms sans relâcher, pendant que la jauge se remplit
+let deleteHoldTimer = null;
+
+function startDeleteHold () {
+    if (deleteHoldTimer !== null) return;  // appui déjà en cours (souris + clavier en même temps)
+    if (!exists(selectionDeleteButton) || selectionDeleteButton.hidden) return; // rien de sélectionné
+
+    startDeleteGauge();
+    deleteHoldTimer = setTimeout(() => {
+        deleteHoldTimer = null;
+        resetDeleteGauge();
+        deleteSelection();
+    }, DELETE_HOLD_DURATION);
+}
+
+function cancelDeleteHold () {
+    clearTimeout(deleteHoldTimer);
+    deleteHoldTimer = null;
+    resetDeleteGauge();
+}
+
+// touche Suppr et bouton "Supprimer (n)" : il faut les maintenir enfoncés pour supprimer la sélection
 export function setupSupr () {
     if (!exists(flashcardBox)) return;
 
     document.addEventListener("keydown", (e) => {
         if (e.key !== "Delete") return;
+        // touche maintenue : le navigateur répète keydown, seul le premier lance la jauge
+        if (e.repeat) return;
 
         // effacer du texte (éditeur, nom de dossier…) ne doit pas supprimer les éléments sélectionnés
         if (e.target.closest("input, textarea, [contenteditable]")) return;
 
-        deleteSelection();
+        startDeleteHold();
     })
+
+    document.addEventListener("keyup", (e) => {
+        if (e.key === "Delete") cancelDeleteHold();
+    })
+
+    // changement d'onglet ou de fenêtre pendant l'appui : on ne recevrait jamais le relâchement
+    window.addEventListener("blur", cancelDeleteHold);
 
     if (!exists(selectionDeleteButton)) return;
 
-    selectionDeleteButton.addEventListener("click", () => {
-        deleteSelection();
+    selectionDeleteButton.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return; // clic gauche (ou doigt) seulement
+        startDeleteHold();
     })
+
+    // relâché trop tôt, ou pointeur sorti du bouton : on annule
+    selectionDeleteButton.addEventListener("pointerup", cancelDeleteHold);
+    selectionDeleteButton.addEventListener("pointerleave", cancelDeleteHold);
+    selectionDeleteButton.addEventListener("pointercancel", cancelDeleteHold);
 }
 
 // supprime (en les archivant) tous les éléments sélectionnés, puis re-rend la grille

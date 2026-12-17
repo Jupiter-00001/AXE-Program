@@ -529,3 +529,39 @@
     from { opacity: 0; }
     to { opacity: 1; }
 }
+
+// bouton "Supprimer (n)" : jauge rouge qui se remplit pendant l'appui long
+// (classe --holding posée par startDeleteGauge, durée --hold-duration fixée par selectionUI.js).
+// Après les règles de .scolarToolbar__button--danger, pour passer devant leur couleur
+.selectionDeleteButton {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate; // le ::before (z-index: -1) passe derrière le texte mais reste dans le bouton
+    user-select: none;  // l'appui long ne doit pas sélectionner le texte du bouton
+    touch-action: none; // sur mobile, l'appui long n'ouvre pas le menu contextuel
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--danger);
+        transform: scaleX(0);
+        transform-origin: left;
+        // relâché trop tôt : la jauge se vide vite
+        transition: transform var(--dur-base) var(--ease);
+    }
+
+    &--holding::before {
+        transform: scaleX(1);
+        // linear : la jauge avance à vitesse constante, elle est pleine pile quand la suppression est faite
+        transition: transform var(--hold-duration, 750ms) linear;
+    }
+
+    // le texte et l'icône passent en blanc quand la jauge arrive sous eux (vers le milieu)
+    &--holding,
+    &--holding:hover:not(:disabled) {
+        color: var(--on-brand);
+        transition: color var(--dur-base) var(--ease) calc(var(--hold-duration, 750ms) * 0.35);
+    }
+}

@@ -2733,6 +2733,32 @@ td:last-child {
     opacity: 1;
   }
 }
+.selectionDeleteButton {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  touch-action: none;
+}
+.selectionDeleteButton::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--danger);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease);
+}
+.selectionDeleteButton--holding::before {
+  transform: scaleX(1);
+  transition: transform var(--hold-duration, 750ms) linear;
+}
+.selectionDeleteButton--holding, .selectionDeleteButton--holding:hover:not(:disabled) {
+  color: var(--on-brand);
+  transition: color var(--dur-base) var(--ease) calc(var(--hold-duration, 750ms) * 0.35);
+}
+
 .overlayPopupFlashcardLab {
   position: fixed;
   inset: 0;
