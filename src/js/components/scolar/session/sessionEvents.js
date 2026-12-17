@@ -149,6 +149,24 @@ export function setupSessionPrevCardButton () {
     });
 }
 
+// flèches gauche/droite : carte précédente/suivante, seulement quand la session est ouverte
+export function setupKeyboardArrowsSession () {
+
+    document.addEventListener("keydown", (event) => {
+        if (!isSessionPopupOpen()) return;
+        // touche maintenue : on ignore la répétition, sinon on file jusqu'à la fin et la session se ferme
+        if (event.repeat) return;
+
+        if (event.key === "ArrowRight") {
+            event.preventDefault(); // évite de faire défiler le carrousel en même temps
+            goToNextCard();
+        } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            goToPrevCard();
+        }
+    });
+}
+
 
 
 export function setupAnswersButtons () {
