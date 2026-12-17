@@ -111,6 +111,7 @@
   --header-bg: rgba(255, 255, 255, 0.72);
   --scrollbar-thumb: rgba(45, 106, 79, 0.25);
   --grain-opacity: 0.06;
+  --leaf-shadow: rgba(27, 67, 50, 0.13);
   --folder-back: #D97706;
   --folder-front: #F59E0B;
   --folder-sheet-1: #A1A1AA;
@@ -152,6 +153,7 @@
   --flame-high: #FF6B4A;
   --header-bg: rgba(17, 26, 21, 0.72);
   --scrollbar-thumb: rgba(82, 183, 136, 0.35);
+  --leaf-shadow: transparent;
   --folder-back: #B45309;
   --folder-front: #D97706;
   --folder-sheet-1: #71717A;
@@ -850,6 +852,30 @@ main {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.fx::before,
+.fx::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  aspect-ratio: 5/4;
+  background: var(--leaf-shadow);
+  transition: background var(--dur-slow) var(--ease);
+}
+
+.fx::before {
+  right: 0;
+  width: min(80vw, 1200px);
+  -webkit-mask: url("../../src/assets/leafShadows.svg") no-repeat top right/contain;
+  mask: url("../../src/assets/leafShadows.svg") no-repeat top right/contain;
+}
+
+.fx::after {
+  left: 0;
+  width: min(55vw, 820px);
+  -webkit-mask: url("../../src/assets/leafShadowsLeft.svg") no-repeat top left/contain;
+  mask: url("../../src/assets/leafShadowsLeft.svg") no-repeat top left/contain;
 }
 
 .tech-text {
