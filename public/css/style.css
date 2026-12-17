@@ -296,6 +296,49 @@ ul {
     scroll-behavior: auto !important;
   }
 }
+/* ---- Transitions entre les pages (View Transitions API, entre documents) ----
+   Au clic sur un lien vers une autre page du site, le navigateur garde une capture de l'ancienne
+   page et l'anime vers la nouvelle au lieu de la remplacer d'un coup.
+   À mettre sur les deux pages : ce fichier est chargé partout.
+   Navigateurs sans support (Firefox pour l'instant) : navigation normale, sans erreur. */
+@view-transition {
+  navigation: auto;
+}
+:root:active-view-transition .header {
+  view-transition-name: header;
+}
+
+::view-transition-old(root) {
+  animation: page-out var(--dur-base) var(--ease) both;
+}
+
+::view-transition-new(root) {
+  animation: page-in var(--dur-base) var(--ease) both;
+}
+
+::view-transition-group(header) {
+  animation-duration: var(--dur-fast);
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
 /* ==========================================================================
    AXE — Redesign — Structure générale des pages
    (.page-shell, main, .page-header) — header et footer sont dans
