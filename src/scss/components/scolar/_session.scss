@@ -188,11 +188,87 @@
     }
 }
 
+// écran de fin, affiché à la place de la grande carte
+.sessionEnd {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    text-align: center;
+
+    &__title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: var(--text-3xl);
+        color: var(--ink);
+    }
+
+    &__text {
+        margin: 0;
+        font-size: var(--text-lg);
+        color: var(--ink-soft);
+    }
+}
+
+// Défilement entre deux flashcards, façon carrousel (classes posées par swapSessionContent) :
+// l'ancienne carte et la nouvelle sont superposées dans la même case de la grille,
+// l'une sort d'un côté pendant que l'autre entre de l'autre.
+// La distance (100cqw) est la largeur de .sessionStage__cardZone, le conteneur des cartes
+.sessionStage__cardZone {
+    // coupe ce qui dépasse de la zone (la carte qui sort), mais laisse de la marge aux ombres
+    overflow: clip;
+    overflow-clip-margin: var(--space-5);
+
+    > * {
+        grid-area: 1 / 1;
+    }
+}
+
+.sessionSlide--enterNext { --slide-from: 100cqw;  animation: sessionSlideIn var(--dur-slow) var(--ease) both; }
+.sessionSlide--enterPrev { --slide-from: -100cqw; animation: sessionSlideIn var(--dur-slow) var(--ease) both; }
+.sessionSlide--leaveNext { --slide-to: -100cqw;   animation: sessionSlideOut var(--dur-slow) var(--ease) both; }
+.sessionSlide--leavePrev { --slide-to: 100cqw;    animation: sessionSlideOut var(--dur-slow) var(--ease) both; }
+
+// la carte qui sort ne doit plus réagir (clic pour la retourner, survol)
+.sessionSlide--leaving {
+    pointer-events: none;
+}
+
+@keyframes sessionSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(var(--slide-from)) scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes sessionSlideOut {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    to {
+        opacity: 0;
+        transform: translateX(var(--slide-to)) scale(0.92);
+    }
+}
+
 // boutons de réponse, en bas à droite du main
 .sessionAnswers {
     display: flex;
     justify-content: flex-end;
     gap: var(--space-3);
+    transition: opacity var(--dur-base) var(--ease), visibility var(--dur-base);
+
+    // écran de fin : visibility garde la place des boutons (rien ne bouge)
+    // et les rend inaccessibles au clic comme au clavier (Tab)
+    &--hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
 
     &__button {
         display: inline-flex;

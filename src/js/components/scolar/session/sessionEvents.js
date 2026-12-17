@@ -32,6 +32,9 @@ import {
     sessionTimer,
     renderSmallSessionCard,
     displaySessionCard,
+    displaySessionEnd,
+    highlightSmallSessionCard,
+    updateSessionCounter,
     sessionPrevButton,
     sessionNextButton,
     sessionKnownButton,
@@ -106,6 +109,8 @@ export function startSession () {
 
     renderSmallSessionCard(session.ids);
     displaySessionCard(session.ids[0]);
+    highlightSmallSessionCard(0);
+    updateSessionCounter(0, session.ids.length);
     
 }
 
@@ -119,17 +124,37 @@ export function closeSession () {
 }
 
 export function goToNextCard () {
+    
     const newIndex = session.currentIndex + 1
-    setSessionIndex(newIndex);
-    displaySessionCard(session.ids[session.currentIndex]);
 
+    if (newIndex > session.ids.length) {
+        closeSessionPopup();
+        closeSession();
+        return
+    }
+
+    setSessionIndex(newIndex);
+    // à l'écran de fin, aucune petite carte n'a cet index : l'entourage est juste retiré
+    highlightSmallSessionCard(newIndex);
+    updateSessionCounter(newIndex, session.ids.length);
+
+    if (newIndex === session.ids.length) {
+        displaySessionEnd(session.ids.length);
+        return;
+    }
+
+    displaySessionCard(session.ids[session.currentIndex], "next");
 }
 
 export function goToPrevCard () {
     const newIndex = session.currentIndex - 1
+    if (newIndex < 0) return;
+
     setSessionIndex(newIndex);
-    displaySessionCard(session.ids[session.currentIndex]);
-    
+    displaySessionCard(session.ids[session.currentIndex], "prev");
+    highlightSmallSessionCard(newIndex);
+    updateSessionCounter(newIndex, session.ids.length);
+
 }
 
 export function setupSessionNextCardButton () {

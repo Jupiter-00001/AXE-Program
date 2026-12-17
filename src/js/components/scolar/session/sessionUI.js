@@ -17,6 +17,24 @@ export const sessionCarousel = safeQuery(".sessionCarousel");
 export const sessionTimer = safeQuery(".sessionTimer__value");
 export const sessionKnownButton = safeQuery(".sessionKnownButton");
 export const sessionUnknownButton = safeQuery(".sessionUnknownButton");
+export const sessionAnswers = safeQuery(".sessionAnswers");
+export const sessionCounterCurrent = safeQuery(".sessionCounter__current");
+export const sessionCounterTotal = safeQuery(".sessionCounter__total");
+
+// compteur "10 / 29" du header. index part de 0 : la 1re carte affiche 1.
+// À l'écran de fin (index === total), le compteur reste sur la dernière carte : "29 / 29"
+export function updateSessionCounter (index, total) {
+    if (!exists(sessionCounterCurrent) || !exists(sessionCounterTotal)) return;
+
+    sessionCounterCurrent.textContent = Math.min(index + 1, total);
+    sessionCounterTotal.textContent = `/ ${total}`;
+}
+
+// boutons de réponse : cachés à l'écran de fin, visibles sur une carte
+function toggleSessionAnswers (visible) {
+    if (!exists(sessionAnswers)) return;
+    sessionAnswers.classList.toggle("sessionAnswers--hidden", !visible);
+}
 
 // viewer Quill invisible, partagé par tout le fichier pour convertir les Delta.
 // Créé au premier besoin : Quill n'est chargé que sur scolar.html, alors que ce module est importé partout
@@ -78,8 +96,49 @@ export function renderSmallSessionCard (idArray) {
     debug("petites cartes générées :", smallCards.length);
 }
 
-// affiche une flashcard en grand dans la zone de la carte (remplace la précédente)
-export function displaySessionCard (flashcardId) {
+// entoure la petite carte de la flashcard affichée et la fait défiler au centre du carrousel.
+// Un index sans petite carte (écran de fin) retire simplement l'entourage
+export function highlightSmallSessionCard (index) {
+    if (!exists(sessionCarousel)) return;
+
+    const previous = sessionCarousel.querySelector(".sessionMini--current");
+    if (previous) previous.classList.remove("sessionMini--current");
+
+    const current = sessionCarousel.querySelector(`[data-session-index="${index}"]`);
+    if (!current) return;
+
+    current.classList.add("sessionMini--current");
+    // block: "nearest" : ne fait défiler que le carrousel, pas la popup
+    current.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+}
+
+// Remplace le contenu de la zone de la carte en le faisant défiler comme un carrousel :
+// l'ancien contenu sort d'un côté pendant que le nouveau entre de l'autre.
+// direction : "next" (vers la gauche), "prev" (vers la droite) ou null (remplacement direct)
+function swapSessionContent (newElement, direction) {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const oldElement = sessionCardZone.querySelector(":scope > :not(.sessionSlide--leaving)");
+
+    if (direction === null || reduceMotion || oldElement === null) {
+        sessionCardZone.replaceChildren(newElement);
+        return;
+    }
+
+    // navigation rapide : un contenu encore en train de sortir est retiré tout de suite
+    sessionCardZone.querySelectorAll(".sessionSlide--leaving").forEach(element => element.remove());
+
+    // l'ancien contenu sort (il peut être encore en train d'entrer : on retire ses classes d'entrée)
+    oldElement.classList.remove("sessionSlide--enterNext", "sessionSlide--enterPrev");
+    oldElement.classList.add("sessionSlide--leaving", direction === "next" ? "sessionSlide--leaveNext" : "sessionSlide--leavePrev");
+    oldElement.addEventListener("animationend", () => oldElement.remove(), { once: true });
+
+    newElement.classList.add(direction === "next" ? "sessionSlide--enterNext" : "sessionSlide--enterPrev");
+    sessionCardZone.appendChild(newElement);
+}
+
+// affiche une flashcard en grand dans la zone de la carte (remplace la précédente).
+// direction : "next", "prev" ou null (pas d'animation, ex. au lancement)
+export function displaySessionCard (flashcardId, direction = null) {
     if (!exists(sessionCardZone)) return;
 
     const flashcard = getFlashcard(flashcardId);
@@ -109,9 +168,36 @@ export function displaySessionCard (flashcardId) {
     card.appendChild(inner);
 
     // nouvelle carte = jamais retournée : pas besoin de retirer flashcard--flipped
-    sessionCardZone.replaceChildren(card);
+    swapSessionContent(card, direction);
+    toggleSessionAnswers(true); // ex. retour en arrière depuis l'écran de fin
     // id de la carte affichée, lisible avec sessionCardZone.dataset.actualFlashcardId
     // (data-actual-flashcard-id dans le HTML)
     sessionCardZone.dataset.actualFlashcardId = flashcardId;
     debug("carte affichée", flashcardId);
+}
+
+
+// écran de fin, à la place de la grande carte (après "suivant" sur la dernière flashcard)
+export function displaySessionEnd (cardCount) {
+    if (!exists(sessionCardZone)) return;
+
+    const end = document.createElement("div");
+    end.classList.add("sessionEnd");
+
+    const title = document.createElement("h2");
+    title.classList.add("sessionEnd__title");
+    title.textContent = "Fin de session";
+
+    const text = document.createElement("p");
+    text.classList.add("sessionEnd__text");
+    text.textContent = cardCount > 1
+        ? `Vous avez vu les ${cardCount} flashcards.`
+        : "Vous avez vu la flashcard.";
+
+    end.append(title, text);
+
+    swapSessionContent(end, "next"); // on n'arrive à la fin qu'en avançant
+    toggleSessionAnswers(false);
+    delete sessionCardZone.dataset.actualFlashcardId; // plus aucune carte affichée
+    debug("fin de session affichée");
 }
