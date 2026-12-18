@@ -2818,11 +2818,13 @@ td:last-child {
   background: rgba(9, 12, 22, 0.35);
   backdrop-filter: blur(6px);
   opacity: 1;
-  transition: opacity var(--dur-fast) var(--ease);
+  transition: opacity var(--dur-fast) var(--ease), visibility 0s;
 }
 .overlayPopupFlashcardLab--hidden {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease), visibility 0s linear var(--dur-fast);
 }
 .overlayPopupFlashcardLab--hidden .popupFlashcardLab {
   transform: scale(0.95);
@@ -2875,7 +2877,11 @@ td:last-child {
   flex-shrink: 0;
   cursor: text;
 }
+.popupFlashcardLab .editableFlashcard__inner {
+  pointer-events: none;
+}
 .popupFlashcardLab .editableFlashcard__face {
+  pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: center;

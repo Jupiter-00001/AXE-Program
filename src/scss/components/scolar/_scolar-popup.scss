@@ -13,11 +13,15 @@
     background: rgba(9, 12, 22, 0.35);
     backdrop-filter: blur(6px);
     opacity: 1;
-    transition: opacity var(--dur-fast) var(--ease);
+    transition: opacity var(--dur-fast) var(--ease), visibility 0s;
 
+    // visibility et pas seulement pointer-events : un enfant en "pointer-events: auto" (les faces de la carte éditable)
+    // resterait cliquable à travers l'overlay caché. visibility n'est retirée qu'après le fondu (délai = --dur-fast)
     &--hidden {
         opacity: 0;
+        visibility: hidden;
         pointer-events: none;
+        transition: opacity var(--dur-fast) var(--ease), visibility 0s linear var(--dur-fast);
 
         .popupFlashcardLab {
             transform: scale(0.95);
@@ -78,7 +82,14 @@
         flex-shrink: 0;
         cursor: text;
 
+        // retournée en diagonale, la boîte de __inner passe de 3:2 à 2:3 et déborde sous la carte,
+        // par-dessus le bouton Enregistrer : seule la face visible reçoit les clics (l'autre est inert)
+        &__inner {
+            pointer-events: none;
+        }
+
         &__face {
+            pointer-events: auto;
             display: flex;
             align-items: center;
             justify-content: center;
