@@ -166,6 +166,22 @@
                                     <button class="ql-clean" aria-label="Effacer la mise en forme"></button>
                                 </span>
                             </div>
+
+                            <!-- styles de texte enregistrés : en dehors de la barre Quill pour ne pas être dupliqué avec elle -->
+                            <div class="textStyles">
+                                <button type="button" class="textStyles__toggle" aria-label="Styles enregistrés" aria-haspopup="true" aria-expanded="false" data-tooltip="Styles">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                                </button>
+                                <div class="textStyles__menu textStyles__menu--hidden">
+                                    <button type="button" class="textStyles__saveButton">+ Enregistrer le style de la sélection</button>
+                                    <form class="textStyles__form textStyles__form--hidden">
+                                        <input type="text" class="textStyles__nameInput" maxlength="30" placeholder="Nom du style" aria-label="Nom du style">
+                                        <button type="submit" class="textStyles__confirm">OK</button>
+                                    </form>
+                                    <p class="textStyles__empty">Aucun style enregistré.</p>
+                                    <ul class="textStyles__list"></ul>
+                                </div>
+                            </div>
                         </div>
 
                         <article class="editableFlashcard">

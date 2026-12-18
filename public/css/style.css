@@ -2984,7 +2984,7 @@ td:last-child {
   border-color: var(--border);
 }
 
-.flashcardSwitch {
+.flashcardSwitch, .textStyles__toggle {
   position: relative;
   flex-shrink: 0;
   display: flex;
@@ -2998,14 +2998,14 @@ td:last-child {
   cursor: pointer;
   transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
-.flashcardSwitch:hover, .flashcardSwitch:focus-visible {
+.flashcardSwitch:hover, .flashcardSwitch:focus-visible, .textStyles__toggle:hover, .textStyles__toggle:focus-visible {
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
 }
-.flashcardSwitch[aria-pressed=true] {
+.flashcardSwitch[aria-pressed=true], .textStyles__toggle[aria-pressed=true] {
   color: var(--accent-secondary);
 }
-.flashcardSwitch::after {
+.flashcardSwitch::after, .textStyles__toggle::after {
   content: attr(data-tooltip);
   position: absolute;
   bottom: calc(100% + 6px);
@@ -3021,14 +3021,147 @@ td:last-child {
   transform: translate(-50%, 4px);
   transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
-.flashcardSwitch:hover::after, .flashcardSwitch:focus-visible::after {
+.flashcardSwitch:hover::after, .flashcardSwitch:focus-visible::after, .textStyles__toggle:hover::after, .textStyles__toggle:focus-visible::after {
   opacity: 1;
   transform: translate(-50%, 0);
 }
 @media (prefers-reduced-motion: reduce) {
-  .flashcardSwitch::after {
+  .flashcardSwitch::after, .textStyles__toggle::after {
     transition: none;
   }
+}
+
+.textStyles {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+}
+.textStyles__toggle[aria-expanded=true] {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+.textStyles__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 240px;
+  padding: var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+}
+.textStyles__menu--hidden {
+  display: none;
+}
+.textStyles__saveButton {
+  padding: var(--space-2);
+  border-radius: 6px;
+  color: var(--accent);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.textStyles__saveButton:hover, .textStyles__saveButton:focus-visible {
+  background: var(--surface-2);
+}
+.textStyles__form {
+  display: flex;
+  gap: var(--space-1);
+}
+.textStyles__form--hidden {
+  display: none;
+}
+.textStyles__nameInput {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.textStyles__nameInput:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.textStyles__confirm {
+  padding: var(--space-1) var(--space-3);
+  border-radius: 6px;
+  background: var(--brand-primary);
+  color: white;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.textStyles__confirm:hover {
+  background: var(--brand-primary-hover);
+}
+.textStyles__empty {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--ink-faint);
+  font-size: var(--text-sm);
+}
+.textStyles__list {
+  display: flex;
+  flex-direction: column;
+  max-height: 180px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+}
+.textStyles__list:empty {
+  display: none;
+}
+.textStyles__item {
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+}
+.textStyles__item:hover {
+  background: var(--surface-2);
+}
+.textStyles__apply {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.textStyles__preview {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 2px;
+  border-radius: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.textStyles__delete {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--ink-faint);
+  font-size: var(--text-md);
+  line-height: 1;
+  cursor: pointer;
+}
+.textStyles__delete:hover, .textStyles__delete:focus-visible {
+  color: var(--danger);
+  background: var(--surface);
 }
 
 .folder {

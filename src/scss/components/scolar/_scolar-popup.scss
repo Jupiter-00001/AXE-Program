@@ -201,7 +201,8 @@
 }
 
 //AI made : bouton qui retourne la carte, à gauche de la barre d'outils
-.flashcardSwitch {
+// (même apparence pour le bouton des styles enregistrés, à droite)
+.flashcardSwitch, .textStyles__toggle {
     position: relative;
     flex-shrink: 0;
     display: flex;

@@ -193,6 +193,8 @@ setupEscape();
 setupSelectAll();
 import { setupEditor } from "./components/scolar/flashcards/flashcardsEditor.js";
 setupEditor();
+import { setupTextStyles } from "./components/scolar/textStyles/textStylesEvents.js";
+setupTextStyles();
 
 import { 
     setupSessionPopup, 

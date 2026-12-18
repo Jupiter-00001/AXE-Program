@@ -15,6 +15,10 @@ export const editors = { front: null, back: null };
 const toolbars = { front: null, back: null };
 const faces = { front: null, back: null };
 
+// dernière sélection connue de chaque face : quand le focus quitte l'éditeur (ex. clic dans le menu des styles),
+// quill.getSelection() renvoie null, on se rabat alors sur celle-ci
+const lastRanges = { front: null, back: null };
+
 export function setupEditor() {
     const frontContainer = safeId("editorFront");
     const backContainer = safeId("editorBack");
@@ -51,8 +55,35 @@ export function setupEditor() {
         modules: { toolbar: "#flashcardToolbarBack" }
     });
 
+    //AI made : "selection-change" est émis par Quill à chaque déplacement du curseur ; range vaut null quand l'éditeur perd le focus
+    for (const face of ["front", "back"]) {
+        editors[face].on("selection-change", (range) => {
+            if (range) lastRanges[face] = range;
+        });
+    }
+    //end AI made
+
     showEditorFace("front", false);
 }
+
+// face actuellement visible de la carte éditable
+export function getVisibleFace() {
+    return editableFlashcard && editableFlashcard.classList.contains("editableFlashcard--flipped") ? "back" : "front";
+}
+
+//AI made : sélection actuelle de la face, sinon la dernière connue, ramenée dans le texte s'il a raccourci depuis
+export function getEditorRange(face) {
+    const editor = editors[face];
+    if (!editor) return null;
+
+    const range = editor.getSelection() || lastRanges[face];
+    if (!range) return null;
+
+    const max = editor.getLength() - 1;   // Quill termine toujours le texte par un "\n"
+    const index = Math.min(range.index, max);
+    return { index, length: Math.min(range.length, max - index) };
+}
+//end AI made
 
 //AI made : affiche la barre de la face visible et rend l'autre face inactive (ni clic, ni Tab)
 export function showEditorFace(face, focus = true) { //la valeure par déffaut de focus est true
@@ -76,6 +107,8 @@ export function resetFlashcardEditor() {
 
     editors.front.setContents([]);
     editors.back.setContents([]);
+    lastRanges.front = null;
+    lastRanges.back = null;
 
     if (editableFlashcard) editableFlashcard.classList.remove("editableFlashcard--flipped");
     if (flashcardSwitchButton) flashcardSwitchButton.setAttribute("aria-pressed", "false");

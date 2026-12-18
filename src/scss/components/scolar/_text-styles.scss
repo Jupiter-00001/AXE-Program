@@ -1,0 +1,155 @@
+// styles de texte enregistrés de l'éditeur de flashcards (bouton à droite de la barre d'outils + menu)
+// le bouton .textStyles__toggle partage l'apparence de .flashcardSwitch (cf. _scolar-popup.scss)
+.textStyles {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+
+    &__toggle[aria-expanded="true"] {
+        color: var(--accent);
+        border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+    }
+
+    &__menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        width: 240px;
+        padding: var(--space-2);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-md);
+
+        &--hidden {
+            display: none;
+        }
+    }
+
+    &__saveButton {
+        padding: var(--space-2);
+        border-radius: 6px;
+        color: var(--accent);
+        font-size: var(--text-sm);
+        text-align: left;
+        cursor: pointer;
+        transition: background-color var(--dur-fast) var(--ease);
+
+        &:hover, &:focus-visible {
+            background: var(--surface-2);
+        }
+    }
+
+    &__form {
+        display: flex;
+        gap: var(--space-1);
+
+        &--hidden {
+            display: none;
+        }
+    }
+
+    &__nameInput {
+        flex: 1;
+        min-width: 0;
+        padding: var(--space-1) var(--space-2);
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--ink);
+        font: inherit;
+        font-size: var(--text-sm);
+
+        &:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+    }
+
+    &__confirm {
+        padding: var(--space-1) var(--space-3);
+        border-radius: 6px;
+        background: var(--brand-primary);
+        color: white;
+        font-size: var(--text-sm);
+        cursor: pointer;
+
+        &:hover {
+            background: var(--brand-primary-hover);
+        }
+    }
+
+    &__empty {
+        margin: 0;
+        padding: var(--space-1) var(--space-2);
+        color: var(--ink-faint);
+        font-size: var(--text-sm);
+    }
+
+    &__list {
+        display: flex;
+        flex-direction: column;
+        max-height: 180px;
+        margin: 0;
+        padding: 0;
+        overflow-y: auto;
+        list-style: none;
+        border-top: 1px solid var(--border);
+        padding-top: var(--space-2);
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        border-radius: 6px;
+
+        &:hover {
+            background: var(--surface-2);
+        }
+    }
+
+    &__apply {
+        flex: 1;
+        min-width: 0;
+        padding: var(--space-1) var(--space-2);
+        text-align: left;
+        color: var(--ink);
+        cursor: pointer;
+    }
+
+    // aperçu : le nom est affiché avec son propre style
+    &__preview {
+        display: inline-block;
+        max-width: 100%;
+        padding: 0 2px;
+        border-radius: 3px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    &__delete {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        color: var(--ink-faint);
+        font-size: var(--text-md);
+        line-height: 1;
+        cursor: pointer;
+
+        &:hover, &:focus-visible {
+            color: var(--danger);
+            background: var(--surface);
+        }
+    }
+}

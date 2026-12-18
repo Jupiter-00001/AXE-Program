@@ -15,6 +15,8 @@ const BACKUP_KEYS = [
     "deletedFlashcardsArray",
     "foldersArray",
     "deletedFoldersArray",
+    "textStylesArray",
+    "deletedTextStylesArray",
     "axeTheme"
 ];
 
