@@ -232,6 +232,7 @@ Objectif : Centraliser les révisions dans AXE.
 Fonctionnalités :
 
 * Création, modification et suppression de flashcards (éditeur de texte riche, recto / verso)
+* Styles de texte enregistrés dans l'éditeur : enregistrer la mise en forme d'une sélection et la réappliquer en un clic
 * Classification des flashcards dans des dossiers et sous-dossiers (arborescence sans limite de profondeur)
 * Création, renommage et suppression de dossiers
 * Navigation dans les dossiers : flèches précédent / suivant (historique) et fil d'Ariane
