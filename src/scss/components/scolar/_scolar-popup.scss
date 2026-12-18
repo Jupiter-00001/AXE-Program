@@ -31,7 +31,7 @@
 
 //AI made : contenu de la popup (vide pour l'instant)
 .popupFlashcardLab {
-    width: 550px;
+    width: 720px;
     max-width: 90vw;
     min-height: 300px;
     max-height: calc(100vh - 2 * var(--space-4));
@@ -80,6 +80,8 @@
 
     .editableFlashcard {
         flex-shrink: 0;
+        // plus grande que les cartes affichées (300px, cf. _scolar-dashboard.scss), garde le ratio 3:2
+        width: min(480px, 100%);
         cursor: text;
 
         // retournée en diagonale, la boîte de __inner passe de 3:2 à 2:3 et déborde sous la carte,

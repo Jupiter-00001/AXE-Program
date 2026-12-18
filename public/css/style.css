@@ -2831,7 +2831,7 @@ td:last-child {
 }
 
 .popupFlashcardLab {
-  width: 550px;
+  width: 720px;
   max-width: 90vw;
   min-height: 300px;
   max-height: calc(100vh - 2 * var(--space-4));
@@ -2875,6 +2875,7 @@ td:last-child {
 }
 .popupFlashcardLab .editableFlashcard {
   flex-shrink: 0;
+  width: min(480px, 100%);
   cursor: text;
 }
 .popupFlashcardLab .editableFlashcard__inner {
